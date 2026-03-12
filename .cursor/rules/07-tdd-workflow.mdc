@@ -1,0 +1,66 @@
+---
+alwaysApply: true
+---
+# Test-Driven Development Workflow
+
+## Precondition
+
+A Technical PRD exists with clearly documented phases and individual steps. Each step is small and self-contained.
+
+## TDD Flow for Each Step
+
+### 1. Write Tests First
+
+Implement the test(s) for the current step before writing any feature code.
+
+### 2. Run Tests - Expect RED
+
+```bash
+./mvnw test
+```
+
+Tests will fail at this point. This is expected and correct.
+
+### 3. Implement Feature Code
+
+Write the code required for the feature following all cursor rules:
+- Database schema changes (01-database-schema.mdc)
+- Entity/repository changes (02-entity-layer.mdc)
+- Service layer changes (03-service-layer.mdc)
+- API controller changes (04-api-controllers.mdc)
+- Frontend changes (05-frontend.mdc)
+
+### 4. Run Tests - Expect GREEN
+
+```bash
+./mvnw test -Dtest=TestClassName
+```
+
+Tests should now pass. If they fail, continue fixing the implementation until all tests pass.
+
+### 5. Prompt for Manual Testing
+
+Once tests are green, prompt the user to manually test the feature and wait for their confirmation before proceeding.
+
+### 6. Proceed to Next Step
+
+Only after user confirmation, move to the next step in the current phase or the next phase.
+
+## Commands
+
+```bash
+# Run specific test class
+./mvnw test -Dtest=TestClassName
+
+# Run specific test method
+./mvnw test -Dtest=TestClassName#testMethodName
+
+# Clean build (if MapStruct or generated file issues)
+./mvnw clean test
+```
+
+## Summary
+
+```
+PRD Step -> Write Test -> RED -> Implement Code -> GREEN -> Manual Test -> Confirm -> Next Step
+```

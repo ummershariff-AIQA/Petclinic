@@ -1,0 +1,88 @@
+---
+description: Rules for the service layer (ClinicService)
+globs:
+  - "src/main/java/**/service/*.java"
+alwaysApply: false
+---
+
+# Service Layer
+
+## Overview
+
+This project uses a single service facade pattern. All business logic goes through `ClinicService`.
+
+## File Locations
+
+- **Interface**: `src/main/java/.../service/ClinicService.java`
+- **Implementation**: `src/main/java/.../service/ClinicServiceImpl.java`
+
+## Adding New Operations
+
+### 1. Add to Interface
+
+```java
+// In ClinicService.java
+EntityName findEntityNameById(int id) throws DataAccessException;
+Collection<EntityName> findAllEntityNames() throws DataAccessException;
+void saveEntityName(EntityName entity) throws DataAccessException;
+void deleteEntityName(EntityName entity) throws DataAccessException;
+```
+
+### 2. Implement in ClinicServiceImpl
+
+```java
+// In ClinicServiceImpl.java
+
+private EntityNameRepository entityNameRepository;
+
+// Add to constructor
+public ClinicServiceImpl(
+    OwnerRepository ownerRepository,
+    // ... other repositories
+    EntityNameRepository entityNameRepository) {
+    this.ownerRepository = ownerRepository;
+    // ...
+    this.entityNameRepository = entityNameRepository;
+}
+
+@Override
+@Transactional(readOnly = true)
+public EntityName findEntityNameById(int id) throws DataAccessException {
+    return entityNameRepository.findById(id);
+}
+
+@Override
+@Transactional(readOnly = true)
+public Collection<EntityName> findAllEntityNames() throws DataAccessException {
+    return entityNameRepository.findAll();
+}
+
+@Override
+@Transactional
+public void saveEntityName(EntityName entity) throws DataAccessException {
+    entityNameRepository.save(entity);
+}
+
+@Override
+@Transactional
+public void deleteEntityName(EntityName entity) throws DataAccessException {
+    entityNameRepository.delete(entity);
+}
+```
+
+## Transaction Annotations
+
+- `@Transactional(readOnly = true)` - For read operations (findById, findAll)
+- `@Transactional` - For write operations (save, delete)
+
+## Naming Convention
+
+Follow existing pattern:
+- `findXxxById(int id)`
+- `findAllXxxs()`
+- `saveXxx(Xxx entity)`
+- `deleteXxx(Xxx entity)`
+
+## Reference
+
+See `docs/baseline/ARCHITECTURE.md` for service layer documentation.

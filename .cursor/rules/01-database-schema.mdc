@@ -1,0 +1,72 @@
+---
+description: Rules for database schema changes (no migration framework)
+globs:
+  - "src/main/resources/db/**/*.sql"
+alwaysApply: false
+---
+
+# Database Schema Management
+
+## Important
+
+This project does NOT use a migration framework (no Flyway, no Liquibase). Schema changes require manual SQL file edits.
+
+## File Locations
+
+- **HSQLDB**: `src/main/resources/db/hsqldb/initDB.sql` and `populateDB.sql`
+- **MySQL**: `src/main/resources/db/mysql/initDB.sql` and `populateDB.sql`
+- **PostgreSQL**: `src/main/resources/db/postgresql/initDB.sql` and `populateDB.sql`
+
+## Making Schema Changes
+
+When creating or modifying tables:
+
+1. Edit `initDB.sql` for schema (CREATE TABLE, ALTER TABLE, CREATE INDEX)
+2. Edit `populateDB.sql` for seed data (INSERT statements)
+3. Apply changes to ALL THREE database directories
+4. Show the user the exact SQL they need to add
+
+## Naming Conventions
+
+- Tables: lowercase, plural, underscores (`owners`, `pet_types`)
+- Columns: lowercase, underscores (`first_name`, `birth_date`)
+- Primary keys: always `id` with `INTEGER IDENTITY PRIMARY KEY`
+- Foreign keys: `{table_singular}_id` (e.g., `owner_id`, `pet_id`)
+
+## Standard Table Template
+
+```sql
+CREATE TABLE table_name (
+  id         INTEGER IDENTITY PRIMARY KEY,
+  column1    VARCHAR(30),
+  column2    DATE,
+  parent_id  INTEGER NOT NULL
+);
+
+ALTER TABLE table_name ADD CONSTRAINT fk_table_parent
+  FOREIGN KEY (parent_id) REFERENCES parent_table (id);
+
+CREATE INDEX table_name_parent_id ON table_name (parent_id);
+```
+
+## Required for All Foreign Keys
+
+1. Add foreign key constraint with `ALTER TABLE ... ADD CONSTRAINT`
+2. Create an index on the foreign key column
+
+## Providing Changes to User
+
+When the user needs schema changes, provide:
+
+1. The exact SQL for `initDB.sql`
+2. The exact SQL for `populateDB.sql` (if seed data needed)
+3. Note that they must add this to all three database directories
+4. Warn if the change affects existing data
+
+## Warning
+
+Never drop tables or columns without explicit user confirmation. Always warn about data loss.
+
+## Reference
+
+See `docs/baseline/ARCHITECTURE.md` for current schema documentation.

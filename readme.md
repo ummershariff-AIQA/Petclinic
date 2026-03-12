@@ -1,12 +1,13 @@
 # React Frontend for Spring Boot PetClinic demo
+
 [![Build Status](https://travis-ci.org/spring-petclinic/spring-petclinic-reactjs.svg?branch=master)](https://travis-ci.org/spring-petclinic/spring-petclinic-reactjs)
 
 This project is a port of the [Spring (Boot) PetClinic demo](https://github.com/spring-projects/spring-petclinic) with a frontend built using [ReactJS](https://facebook.github.io/react/) and
-[TypeScript](https://www.typescriptlang.org/). 
+[TypeScript](https://www.typescriptlang.org/).
 
 I have tried to make as few modifications to the backend code as necessary to the [spring-boot branch](https://github.com/spring-projects/spring-petclinic/tree/springboot) of the original sample project.
 Mainly I've added the new package `org.springframework.samples.petclinic.web.api`
-that contains the REST Api that is used by the React frontend. In this package most of the classes are taken 
+that contains the REST Api that is used by the React frontend. In this package most of the classes are taken
 from the [angularjs version](https://github.com/spring-projects/spring-petclinic/tree/angularjs) of the demo.
 
 ## Related projects
@@ -17,25 +18,26 @@ Note there is another Spring PetClinic example that uses React: [spring-petclini
 
 If you like to help and contribute (there's lot root for improvements! I've collected a list of ideas [here: TODO.md](TODO.md)) you're more than welcome! Please open an issue or contact me on [Twitter](https://twitter.com/nilshartmann) so we can discuss together!
 
-
 ## Install and run
 
 Note: Spring Boot Server App must be running before starting the client!
 
 To start the server, launch a Terminal and run from the project's root folder (`spring-petclinic`):
+
 ```
 ./mvnw spring-boot:run
 ```
 
 When the server is running you can try to access the API for example to query all known pet types:
+
 ```
-curl http://localhost:8080/api/pettypes
+curl http://localhost:9966/petclinic/api/pettypes
 ```
 
 After starting the server you can install and run the client from the `client` folder:
 
 1. `npm install` (installs the node modules and the TypeScript definition files)
-2. `PORT=4444 npm start` 
+2. `PORT=4444 npm start`
 3. Open `http://localhost:4444`
 
 (Why not use the same server for backend and frontend? Because Webpack does a great job for serving JavaScript-based SPAs and I think it's not too uncommon to run this kind of apps using two dedicated server, one for backend, one for frontend)
@@ -44,16 +46,17 @@ After starting the server you can install and run the client from the `client` f
 
 In case you have any comments, questions, bugs, enhancements feel free to open an issue in this repository.
 If you you want to follow me on twitter, my handle is [@nilshartmann](https://twitter.com/nilshartmann).
- 
-------
- 
+
+---
+
 # From the original sample README file:
 
 ## Understanding the Spring Petclinic application with a few diagrams
+
 <a href="https://speakerdeck.com/michaelisvy/spring-petclinic-sample-application">See the presentation here</a>
 
-
 ## Running petclinic locally
+
 ```
 	git clone https://github.com/spring-projects/spring-petclinic.git
 	cd spring-petclinic
@@ -64,8 +67,8 @@ If you you want to follow me on twitter, my handle is [@nilshartmann](https://tw
 You can then access petclinic here: http://localhost:8080/
 
 ## In case you find a bug/suggested improvement for Spring Petclinic
-Our issue tracker is available here: https://github.com/spring-projects/spring-petclinic/issues
 
+Our issue tracker is available here: https://github.com/spring-projects/spring-petclinic/issues
 
 ## Database configuration
 
@@ -82,26 +85,29 @@ docker run -e MYSQL_ROOT_PASSWORD=petclinic -e MYSQL_DATABASE=petclinic -p 3306:
 ## Working with Petclinic in Eclipse/STS
 
 ### prerequisites
+
 The following items should be installed in your system:
-* Maven 3 (http://www.sonatype.com/books/mvnref-book/reference/installation.html)
-* git command line tool (https://help.github.com/articles/set-up-git)
-* Eclipse with the m2e plugin (m2e is installed by default when using the STS (http://www.springsource.org/sts) distribution of Eclipse)
+
+- Maven 3 (http://www.sonatype.com/books/mvnref-book/reference/installation.html)
+- git command line tool (https://help.github.com/articles/set-up-git)
+- Eclipse with the m2e plugin (m2e is installed by default when using the STS (http://www.springsource.org/sts) distribution of Eclipse)
 
 Note: when m2e is available, there is an m2 icon in Help -> About dialog.
 If m2e is not there, just follow the install process here: http://eclipse.org/m2e/download/
 
-
 ### Steps:
 
-1) In the command line
+1. In the command line
+
 ```
 git clone https://github.com/spring-projects/spring-petclinic.git
 ```
-2) Inside Eclipse
+
+2. Inside Eclipse
+
 ```
 File -> Import -> Maven -> Existing Maven project
 ```
-
 
 ## Looking for something in particular?
 
@@ -133,7 +139,6 @@ File -> Import -> Maven -> Existing Maven project
   </tr>
 </table>
 
-
 <table>
   <tr>
     <th width="300px">Others</th><th width="300px">Files</th>
@@ -164,7 +169,6 @@ File -> Import -> Maven -> Existing Maven project
    </td>
   </tr>
 </table>
-
 
 ## Interaction with other open source projects
 
@@ -201,13 +205,8 @@ Here is a list of them:
   </tr>    
 </table>
 
-
 # Contributing
 
 The [issue tracker](https://github.com/spring-projects/spring-petclinic/issues) is the preferred channel for bug reports, features requests and submitting pull requests.
 
 For pull requests, editor preferences are available in the [editor config](https://github.com/spring-projects/spring-petclinic/blob/master/.editorconfig) for easy use in common text editors. Read more and download plugins at <http://editorconfig.org>.
-
-
-
-

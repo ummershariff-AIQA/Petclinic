@@ -1,0 +1,99 @@
+---
+description: Rules for REST API controllers
+globs:
+  - "src/main/java/**/rest/**/*.java"
+  - "src/main/java/**/mapper/*.java"
+  - "src/main/resources/openapi.yml"
+alwaysApply: false
+---
+
+# REST API Controllers
+
+## Base URL
+
+```
+http://localhost:9966/petclinic/api
+```
+
+## File Locations
+
+- **Controllers**: `src/main/java/.../rest/controller/`
+- **API Interfaces**: `src/main/java/.../rest/api/` (generated from OpenAPI)
+- **DTOs**: `src/main/java/.../rest/dto/` (generated from OpenAPI)
+- **Mappers**: `src/main/java/.../mapper/`
+- **OpenAPI Spec**: `src/main/resources/openapi.yml`
+
+## Creating a New Endpoint
+
+### 1. Update OpenAPI Spec First
+
+Add path and schema to `openapi.yml`. DTOs and API interfaces are generated from this.
+
+### 2. Create Controller
+
+```java
+@RestController
+@CrossOrigin(exposedHeaders = "errors, content-type")
+@RequestMapping("api")
+public class EntityRestController implements EntityApi {
+
+    private final ClinicService clinicService;
+    private final EntityMapper mapper;
+
+    public EntityRestController(ClinicService clinicService, EntityMapper mapper) {
+        this.clinicService = clinicService;
+        this.mapper = mapper;
+    }
+
+    @PreAuthorize("hasRole(@roles.OWNER_ADMIN)")
+    @Override
+    public ResponseEntity<List<EntityDto>> listEntities() {
+        List<Entity> entities = new ArrayList<>(clinicService.findAllEntities());
+        if (entities.isEmpty()) {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+        return new ResponseEntity<>(mapper.toDtos(entities), HttpStatus.OK);
+    }
+}
+```
+
+### 3. Create Mapper
+
+```java
+@Mapper
+public interface EntityMapper {
+    EntityDto toDto(Entity entity);
+    Entity toEntity(EntityDto dto);
+    Collection<EntityDto> toDtos(Collection<Entity> entities);
+}
+```
+
+## HTTP Status Conventions
+
+| Operation | Success | Empty/Not Found |
+|-----------|---------|-----------------|
+| GET list  | 200 OK  | 404 Not Found   |
+| GET single| 200 OK  | 404 Not Found   |
+| POST      | 201 Created | 400 Bad Request |
+| PUT       | 204 No Content | 404 Not Found |
+| DELETE    | 204 No Content | 404 Not Found |
+
+## Authorization
+
+Use `@PreAuthorize` with roles:
+
+```java
+@PreAuthorize("hasRole(@roles.OWNER_ADMIN)")  // Owners, pets, visits
+@PreAuthorize("hasRole(@roles.VET_ADMIN)")    // Vets, specialties
+@PreAuthorize("hasRole(@roles.ADMIN)")        // Full access
+```
+
+## URL Patterns
+
+- Collection: `/api/resources` (plural)
+- Single: `/api/resources/{id}`
+- Nested: `/api/owners/{ownerId}/pets/{petId}/visits`
+
+## Reference
+
+See `docs/baseline/ARCHITECTURE.md` for API documentation.

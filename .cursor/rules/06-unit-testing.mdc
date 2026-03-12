@@ -1,0 +1,164 @@
+---
+description: Rules for unit testing in Spring PetClinic
+globs:
+  - "src/test/java/**/*.java"
+alwaysApply: false
+---
+
+# Unit Testing
+
+## Overview
+
+This project uses JUnit 5 with Spring Boot Test, Mockito for mocking, and AssertJ for assertions.
+
+## Test Location
+
+`src/test/java/org/springframework/samples/petclinic/`
+
+## Test Types
+
+### 1. Controller Tests
+
+Test REST API endpoints with mocked services.
+
+**Location**: `src/test/java/.../rest/controller/`
+
+**Pattern**:
+
+```java
+@SpringBootTest
+@ContextConfiguration(classes = ApplicationTestConfig.class)
+@WebAppConfiguration
+class EntityRestControllerTests {
+
+    @Autowired
+    private EntityRestController controller;
+
+    @Autowired
+    private EntityMapper mapper;
+
+    @MockBean
+    private ClinicService clinicService;
+
+    private MockMvc mockMvc;
+
+    @BeforeEach
+    void setup() {
+        this.mockMvc = MockMvcBuilders.standaloneSetup(controller)
+            .setControllerAdvice(new ExceptionControllerAdvice())
+            .build();
+    }
+
+    @Test
+    @WithMockUser(roles = "OWNER_ADMIN")
+    void testGetEntitySuccess() throws Exception {
+        given(this.clinicService.findEntityById(1)).willReturn(entity);
+        this.mockMvc.perform(get("/api/entities/1")
+                .accept(MediaType.APPLICATION_JSON_VALUE))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.id").value(1));
+    }
+
+    @Test
+    @WithMockUser(roles = "OWNER_ADMIN")
+    void testGetEntityNotFound() throws Exception {
+        given(this.clinicService.findEntityById(1)).willReturn(null);
+        this.mockMvc.perform(get("/api/entities/1")
+                .accept(MediaType.APPLICATION_JSON))
+            .andExpect(status().isNotFound());
+    }
+}
+```
+
+### 2. Service Tests
+
+Integration tests using real database.
+
+**Location**: `src/test/java/.../service/`
+
+**Pattern**: Uses abstract base class
+
+```java
+// Base class with shared tests
+abstract class AbstractClinicServiceTests {
+    @Autowired
+    protected ClinicService clinicService;
+
+    @Test
+    void shouldFindById() {
+        Entity entity = this.clinicService.findEntityById(1);
+        assertThat(entity.getName()).isEqualTo("expected");
+    }
+
+    @Test
+    @Transactional
+    void shouldInsert() {
+        // Tests that modify data use @Transactional
+    }
+}
+
+// Concrete implementation
+@SpringBootTest
+@ActiveProfiles("spring-data-jpa")
+class ClinicServiceSpringDataJpaTests extends AbstractClinicServiceTests {
+}
+```
+
+## Key Annotations
+
+| Annotation | Purpose |
+|------------|---------|
+| `@SpringBootTest` | Loads Spring context |
+| `@ContextConfiguration(classes = ApplicationTestConfig.class)` | Test config |
+| `@WebAppConfiguration` | Web context for controller tests |
+| `@MockBean` | Mock a Spring bean |
+| `@WithMockUser(roles = "ROLE")` | Simulate authenticated user |
+| `@Transactional` | Rollback after test |
+
+## Mocking with Mockito
+
+```java
+import static org.mockito.BDDMockito.given;
+
+// Stub a method
+given(this.clinicService.findOwnerById(1)).willReturn(owner);
+```
+
+## Assertions with AssertJ
+
+```java
+import static org.assertj.core.api.Assertions.assertThat;
+
+assertThat(result.getName()).isEqualTo("expected");
+assertThat(list.size()).isEqualTo(2);
+assertThat(result).isNull();
+assertThat(result).isNotNull();
+```
+
+## JSON Serialization
+
+```java
+ObjectMapper mapper = new ObjectMapper();
+mapper.registerModule(new JavaTimeModule());
+mapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+String json = mapper.writeValueAsString(dto);
+```
+
+## Running Tests
+
+```bash
+# Run all tests
+./mvnw test
+
+# Run specific test class
+./mvnw test -Dtest=OwnerRestControllerTests
+
+# Run with clean (clears generated files)
+./mvnw clean test
+```
+
+## Test Naming
+
+- Class: `{ClassName}Tests`
+- Method: `test{Action}{Scenario}` or `should{Action}{Scenario}`
+- Examples: `testGetOwnerSuccess`, `shouldFindOwnersByLastName`

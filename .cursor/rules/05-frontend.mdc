@@ -1,0 +1,145 @@
+---
+description: Rules for React frontend components
+globs:
+  - "client/src/**/*.tsx"
+  - "client/src/**/*.ts"
+alwaysApply: false
+---
+
+# React Frontend
+
+## Overview
+
+This is a React 15 application using TypeScript. It uses custom components (no UI framework like Material-UI). Styling uses Bootstrap 3 CSS classes and custom LESS files.
+
+## File Locations
+
+- **Components**: `client/src/components/`
+- **Types**: `client/src/types/index.ts`
+- **Styles**: `client/src/styles/less/`
+- **Utilities**: `client/src/util/index.ts`
+
+## Component Structure
+
+Components are organized by domain:
+```
+client/src/components/
+├── form/           # Reusable form inputs
+├── owners/         # Owner-related pages
+├── pets/           # Pet-related pages
+├── vets/           # Vet pages
+├── visits/         # Visit pages
+└── App.tsx         # Main app with routing
+```
+
+## Creating a Component
+
+```typescript
+import * as React from 'react';
+import { IRouter, Link } from 'react-router';
+import { url } from '../../util';
+import { IEntity, IRouterContext } from '../../types';
+
+interface IPageProps {
+  params: { entityId: string };
+}
+
+interface IPageState {
+  entity?: IEntity;
+}
+
+export default class EntityPage extends React.Component<IPageProps, IPageState> {
+  context: IRouterContext;
+
+  static contextTypes = {
+    router: React.PropTypes.object.isRequired
+  };
+
+  componentDidMount() {
+    const { params } = this.props;
+    fetch(url(`/api/entities/${params.entityId}`))
+      .then(response => response.json())
+      .then(entity => this.setState({ entity }));
+  }
+
+  render() {
+    if (!this.state || !this.state.entity) {
+      return <h2>Loading...</h2>;
+    }
+    const { entity } = this.state;
+    return (
+      <div>
+        <h2>{entity.name}</h2>
+      </div>
+    );
+  }
+}
+```
+
+## API Calls
+
+Use the `url()` helper and `fetch`:
+
+```typescript
+import { url, submitForm } from '../../util';
+
+// GET request
+fetch(url('/api/owners'))
+  .then(response => response.json())
+  .then(data => this.setState({ owners: data }));
+
+// POST/PUT request
+submitForm('POST', '/api/owners', requestData, (status, response) => {
+  if (status === 201 || status === 204) {
+    this.context.router.push({ pathname: '/owners' });
+  } else {
+    this.setState({ error: response });
+  }
+});
+```
+
+## Form Components
+
+Reusable form inputs in `client/src/components/form/`:
+
+- `Input` - Text input with validation
+- `DateInput` - Date picker
+- `SelectInput` - Dropdown select
+
+```typescript
+<Input object={entity} error={error} label='Name' name='name' onChange={this.onInputChange} />
+<DateInput object={entity} error={error} label='Date' name='date' onChange={this.onInputChange} />
+<SelectInput object={entity} error={error} label='Type' name='typeId' options={options} onChange={this.onInputChange} />
+```
+
+## TypeScript Types
+
+Add interfaces to `client/src/types/index.ts`:
+
+```typescript
+export interface IEntity extends INamedEntity {
+  fieldName: string;
+}
+```
+
+## Styling
+
+Use Bootstrap 3 classes:
+- `table table-striped` - Tables
+- `form-horizontal` - Forms
+- `btn btn-default` - Buttons
+- `col-sm-*` - Grid columns
+
+## Routing
+
+Routes defined in `client/src/components/App.tsx`:
+
+```typescript
+<Route path='entities' component={EntitiesPage} />
+<Route path='entities/:entityId' component={EntityPage} />
+<Route path='entities/:entityId/edit' component={EditEntityPage} />
+```
+
+## Reference
+
+See frontend sections in `docs/baseline/` PRDs.

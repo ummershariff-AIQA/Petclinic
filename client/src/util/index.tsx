@@ -1,9 +1,42 @@
 import { IHttpMethod } from '../types';
+import { getAuthHeader } from './auth';
 
 declare var __API_SERVER_URL__;
 const BACKEND_URL = (typeof __API_SERVER_URL__ === 'undefined' ? 'http://localhost:9966/petclinic' : __API_SERVER_URL__);
 
 export const url = (path: string): string => `${BACKEND_URL}/${path}`;
+
+/**
+ * Build headers object with optional Authorization header
+ */
+const buildHeaders = (includeContentType: boolean = true): HeadersInit => {
+  const headers: any = {
+    'Accept': 'application/json'
+  };
+
+  if (includeContentType) {
+    headers['Content-Type'] = 'application/json';
+  }
+
+  const authHeader = getAuthHeader();
+  if (authHeader) {
+    headers['Authorization'] = authHeader;
+  }
+
+  return headers;
+};
+
+/**
+ * Fetch with authentication - use this for GET requests
+ * Automatically includes Authorization header if user is logged in
+ */
+export const fetchWithAuth = (requestUrl: string): Promise<Response> => {
+  console.log('Fetching ' + requestUrl);
+  return fetch(requestUrl, {
+    method: 'GET',
+    headers: buildHeaders(false)
+  });
+};
 
 /**
  * path: relative PATH without host and port (i.e. '/api/123')
@@ -16,10 +49,7 @@ export const submitForm = (method: IHttpMethod, path: string, data: any, onSucce
 
   const fetchParams = {
     method: method,
-    headers: {
-      'Accept': 'application/json',
-      'Content-Type': 'application/json'
-    },
+    headers: buildHeaders(true),
     body: JSON.stringify(data)
   };
 

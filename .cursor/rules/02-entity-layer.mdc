@@ -1,0 +1,98 @@
+---
+description: Rules for JPA entities and Spring Data repositories
+globs:
+  - "src/main/java/**/model/*.java"
+  - "src/main/java/**/repository/**/*.java"
+alwaysApply: false
+---
+
+# Entity and Repository Layer
+
+## Entity Location
+
+`src/main/java/org/springframework/samples/petclinic/model/`
+
+## Entity Inheritance
+
+Choose the right base class:
+
+- `BaseEntity` - Only needs an ID
+- `NamedEntity` - Has ID + name field
+- `Person` - Has ID + firstName + lastName
+
+Current hierarchy:
+```
+BaseEntity
+├── NamedEntity (Pet, PetType, Specialty)
+├── Person (Owner, Vet)
+├── Visit
+├── User
+└── Role
+```
+
+## Creating an Entity
+
+```java
+package org.springframework.samples.petclinic.model;
+
+import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
+
+@Entity
+@Table(name = "table_name")
+public class EntityName extends BaseEntity {
+
+    @Column(name = "column_name")
+    @NotEmpty
+    private String fieldName;
+
+    @ManyToOne
+    @JoinColumn(name = "parent_id")
+    private ParentEntity parent;
+
+    // Getter and setter
+    public String getFieldName() { return this.fieldName; }
+    public void setFieldName(String fieldName) { this.fieldName = fieldName; }
+}
+```
+
+## Common Annotations
+
+- `@NotEmpty` - Required string
+- `@Column(name = "db_column")` - Map to database column
+- `@ManyToOne` + `@JoinColumn` - Foreign key relationship
+- `@OneToMany(cascade = CascadeType.ALL, mappedBy = "field", fetch = FetchType.EAGER)` - Collection
+
+## Repository Layer
+
+Two files needed:
+
+### 1. Interface in `repository/`
+
+```java
+public interface EntityNameRepository {
+    EntityName findById(int id) throws DataAccessException;
+    Collection<EntityName> findAll() throws DataAccessException;
+    void save(EntityName entity) throws DataAccessException;
+    void delete(EntityName entity) throws DataAccessException;
+}
+```
+
+### 2. Spring Data JPA in `repository/springdatajpa/`
+
+```java
+@Profile("spring-data-jpa")
+public interface SpringDataEntityNameRepository
+    extends EntityNameRepository, Repository<EntityName, Integer> {
+}
+```
+
+## After Creating Entity/Repository
+
+1. Add methods to `ClinicService.java` interface
+2. Implement in `ClinicServiceImpl.java`
+3. Inject repository in constructor
+
+## Reference
+
+See entity PRDs in `docs/baseline/`
